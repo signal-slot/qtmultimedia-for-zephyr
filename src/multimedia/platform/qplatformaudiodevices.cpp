@@ -20,6 +20,9 @@
 #if QT_CONFIG(alsa)
 #  include <QtMultimedia/private/qalsaaudiodevices_p.h>
 #endif
+#if defined(Q_OS_ZEPHYR)
+#  include <QtMultimedia/private/qzephyraudiodevices_p.h>
+#endif
 #if QT_CONFIG(pulseaudio)
 #  include <QtMultimedia/private/qpulseaudiodevices_p.h>
 #  include <QtMultimedia/private/qpulsehelpers_p.h>
@@ -91,6 +94,9 @@ std::unique_ptr<QPlatformAudioDevices> QPlatformAudioDevices::create()
 #endif
 #if defined(Q_OS_WASM)
     return std::make_unique<QWasmAudioDevices>();
+#endif
+#if defined(Q_OS_ZEPHYR)
+    return std::make_unique<QZephyrAudioDevices>();
 #endif
     return std::make_unique<QPlatformAudioDevices>();
 }

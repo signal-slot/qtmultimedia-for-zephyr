@@ -17,7 +17,9 @@
 
 #include <QtCore/QtCore>
 #include <QtGui/QtGui>
+#if QT_CONFIG(concurrent)
 #include <QtConcurrent/QtConcurrent>
+#endif
 
 #ifdef Q_OS_MACOS
 #include <AudioToolbox/AudioToolbox.h>

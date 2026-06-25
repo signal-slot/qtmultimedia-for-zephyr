@@ -10,4 +10,4 @@ dependencies:
     required: false
   ../qtshadertools:
     ref: 1c7a78fd7480f11a49eb8135b44d138edb0f0df8
-    required: true
+    required: false

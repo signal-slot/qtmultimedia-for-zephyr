@@ -5,7 +5,7 @@
 ## Multimedia Module:
 #####################################################################
 
-find_package(Qt6 COMPONENTS ShaderTools)
+find_package(Qt6 OPTIONAL_COMPONENTS ShaderTools)
 
 qt_internal_add_module(Multimedia
     PLUGIN_TYPES multimedia
@@ -126,7 +126,7 @@ qt_internal_add_module(Multimedia
         Qt::CorePrivate
         Qt::GuiPrivate
         Qt::BundledTLSF
-        Qt::Concurrent
+        $<$<TARGET_EXISTS:Qt::Concurrent>:Qt::Concurrent>
     PUBLIC_LIBRARIES
         Qt::Core
         Qt::Gui
@@ -302,6 +302,14 @@ qt_internal_extend_target(Multimedia CONDITION UNIX
 qt_internal_extend_target(Multimedia CONDITION WIN32
     SOURCES
         audio/qautoresetevent_win32_p.h audio/qautoresetevent_win32.cpp
+)
+
+qt_internal_extend_target(Multimedia CONDITION CMAKE_SYSTEM_NAME STREQUAL "Zephyr"
+    SOURCES
+        audio/qautoresetevent_zephyr_p.h audio/qautoresetevent_zephyr.cpp
+        zephyr/qzephyraudiodevice.cpp zephyr/qzephyraudiodevice_p.h
+        zephyr/qzephyraudiodevices.cpp zephyr/qzephyraudiodevices_p.h
+        zephyr/qzephyraudiosink.cpp zephyr/qzephyraudiosink_p.h
 )
 
 

@@ -20,7 +20,11 @@
 #include <QtCore/private/qglobal_p.h>
 #include <QtCore/private/qexpected_p.h>
 
+#ifdef Q_OS_ZEPHYR
+#include <optional>
+#else
 #include <future>
+#endif
 #include <chrono>
 
 QT_BEGIN_NAMESPACE
@@ -60,8 +64,10 @@ public:
         }
     };
 
+#ifndef Q_OS_ZEPHYR
     QAudioDevicePrivate(QByteArray i, QAudioDevice::Mode m, QString description, bool isDefault,
                         std::future<AudioDeviceFormat> format);
+#endif
 
     QAudioDevicePrivate(const QByteArray &i, QAudioDevice::Mode m, QString description,
                         bool isDefault, AudioDeviceFormat format);
@@ -105,7 +111,11 @@ private:
     QAudioDeviceExpected<std::invoke_result_t<F, const AudioDeviceFormat &>>
     doWithDeviceFormat(F &&f) const;
 
+#ifdef Q_OS_ZEPHYR
+    std::optional<AudioDeviceFormat> m_deviceFormat;
+#else
     std::shared_future<AudioDeviceFormat> m_deviceFormat;
+#endif
 };
 
 inline const QList<QAudioFormat::SampleFormat> &qAllSupportedSampleFormats()

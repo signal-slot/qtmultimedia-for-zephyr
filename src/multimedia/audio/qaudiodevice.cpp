@@ -381,6 +381,7 @@ QDebug operator<<(QDebug dbg, QAudioDevice::Mode mode)
 
 QT_DEFINE_QESDP_SPECIALIZATION_DTOR(QAudioDevicePrivate)
 
+#ifndef Q_OS_ZEPHYR
 QAudioDevicePrivate::QAudioDevicePrivate(QByteArray i, QAudioDevice::Mode m, QString description,
                                          bool isDefault, std::future<AudioDeviceFormat> format)
     : id(std::move(i)),
@@ -409,6 +410,18 @@ QAudioDevicePrivate::QAudioDevicePrivate(const QByteArray &i, QAudioDevice::Mode
     : QAudioDevicePrivate(i, m, std::move(description), isDefault, makeFuture(std::move(format)))
 {
 }
+#else
+QAudioDevicePrivate::QAudioDevicePrivate(const QByteArray &i, QAudioDevice::Mode m,
+                                         QString description, bool isDefault,
+                                         AudioDeviceFormat format)
+    : id(i),
+      mode(m),
+      description(std::move(description)),
+      isDefault(isDefault),
+      m_deviceFormat(std::move(format))
+{
+}
+#endif
 
 QAudioDevicePrivate::~QAudioDevicePrivate() = default;
 
@@ -416,6 +429,11 @@ template <typename F>
 QAudioDeviceExpected<std::invoke_result_t<F, const QAudioDevicePrivate::AudioDeviceFormat &>>
 QAudioDevicePrivate::doWithDeviceFormat(F &&f) const
 {
+#ifdef Q_OS_ZEPHYR
+    if (m_deviceFormat.has_value())
+        return f(*m_deviceFormat);
+    return q23::unexpected{ QAudioDeviceFormatError::InvalidFuture };
+#else
     if (m_deviceFormat.valid()) {
         auto status = m_deviceFormat.wait_for(formatProbeTimeout);
         switch (status) {
@@ -429,6 +447,7 @@ QAudioDevicePrivate::doWithDeviceFormat(F &&f) const
         }
     }
     return q23::unexpected{ QAudioDeviceFormatError::InvalidFuture };
+#endif
 }
 
 QAudioDeviceExpected<QAudioDevicePrivate::AudioDeviceFormat> QAudioDevicePrivate::format() const
