@@ -310,6 +310,7 @@ qt_internal_extend_target(Multimedia CONDITION CMAKE_SYSTEM_NAME STREQUAL "Zephy
         zephyr/qzephyraudiodevice.cpp zephyr/qzephyraudiodevice_p.h
         zephyr/qzephyraudiodevices.cpp zephyr/qzephyraudiodevices_p.h
         zephyr/qzephyraudiosink.cpp zephyr/qzephyraudiosink_p.h
+        zephyr/qzephyraudiosource.cpp zephyr/qzephyraudiosource_p.h
 )
 
 

@@ -4,6 +4,7 @@
 #include "qzephyraudiodevices_p.h"
 #include "qzephyraudiodevice_p.h"
 #include "qzephyraudiosink_p.h"
+#include "qzephyraudiosource_p.h"
 
 QT_BEGIN_NAMESPACE
 
@@ -14,7 +15,11 @@ QZephyrAudioDevices::QZephyrAudioDevices()
 
 QList<QAudioDevice> QZephyrAudioDevices::findAudioInputs() const
 {
-    return {};
+    QList<QAudioDevice> devices;
+    auto info = std::make_unique<QZephyrAudioDeviceInfo>(
+            "zephyr_i2s_in", QStringLiteral("Zephyr I2S Audio Input"), QAudioDevice::Input);
+    devices.append(QAudioDevicePrivate::createQAudioDevice(std::move(info)));
+    return devices;
 }
 
 QList<QAudioDevice> QZephyrAudioDevices::findAudioOutputs() const
@@ -26,11 +31,11 @@ QList<QAudioDevice> QZephyrAudioDevices::findAudioOutputs() const
     return devices;
 }
 
-QPlatformAudioSource *QZephyrAudioDevices::createAudioSource(const QAudioDevice &,
-                                                             const QAudioFormat &,
-                                                             QObject *)
+QPlatformAudioSource *QZephyrAudioDevices::createAudioSource(const QAudioDevice &deviceInfo,
+                                                             const QAudioFormat &format,
+                                                             QObject *parent)
 {
-    return nullptr;
+    return new QZephyrAudioSource(deviceInfo, format, parent);
 }
 
 QPlatformAudioSink *QZephyrAudioDevices::createAudioSink(const QAudioDevice &deviceInfo,
